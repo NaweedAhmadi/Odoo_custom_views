@@ -57,15 +57,26 @@ stock_quant_ids.quantity,stock_quant_ids.location_id
 Enter the following in **Compute**:
 
 ```python
-for record in self:
-    quants = self.env['stock.quant'].search([
-        ('product_id', '=', record.id),
+totals = self.env['stock.quant'].read_group(
+    [
+        ('product_id', 'in', self.ids),
         ('location_id.complete_name', '=like', 'WH/Stock/%'),
         ('location_id.usage', '=', 'internal')
-    ])
+    ],
+    ['product_id', 'quantity:sum'],
+    ['product_id'],
+    lazy=False
+)
 
-    record['x_studio_rack_stock'] = sum(
-        quants.mapped('quantity')
+rack_stock = {
+    row['product_id'][0]: row['quantity']
+    for row in totals
+    if row['product_id']
+}
+
+for record in self:
+    record['x_studio_rack_stock'] = rack_stock.get(
+        record.id, 0.0
     )
 ```
 
