@@ -64,7 +64,12 @@
             </td>
 
             <td style="width: 17%;                        border: 1px solid #777;                        padding: 7px;">
-              <span t-esc="o.date_order.strftime('%m-%d-%Y') if o.date_order else ''"/>
+                <t t-if="o.date_approve">
+                    <span t-field="o.date_approve" t-options="{'widget': 'date', 'format': 'MM-dd-yyyy'}"/>
+                </t>
+                <t t-elif="o.date_order">
+                    <span t-field="o.date_order" t-options="{'widget': 'date', 'format': 'MM-dd-yyyy'}"/>
+                </t>
             </td>
 
 
@@ -75,9 +80,7 @@
 
             <td style="width: 19%;                        border: 1px solid #777;                        padding: 7px;">
 
-              <t t-set="planned_dates" t-value="o.order_line.filtered(lambda l: not l.display_type and l.date_planned).mapped('date_planned')"/>
-
-              <span t-esc="min(planned_dates).strftime('%m-%d-%Y') if planned_dates else ''"/>
+              <span t-field="o.date_planned" t-options="{'widget': 'date', 'format': 'MM-dd-yyyy'}"/>
 
             </td>
 
@@ -486,7 +489,7 @@
                                 Please email
                                 <strong>MPAppointments@uscold.com</strong>
                                 at least
-                                <strong>3 business days before delivery date</strong>
+                                <strong>3 business days before delivery date </strong>
                                 to schedule a delivery appointment.
                             </div>
             
